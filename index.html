@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>馬太鞍溪災害因果鏈｜連連看</title>
+  <style>
+    :root{
+      --bg:#f1efe5;
+      --panel:#fbfaf5;
+      --ink:#24372f;
+      --muted:#657269;
+      --accent:#426653;
+      --accent-soft:#dce7dc;
+      --line:#aab9ae;
+      --correct:#2e7d4f;
+      --wrong:#b5483c;
+      --shadow:0 8px 24px rgba(36,55,47,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(139,168,142,.15), transparent 30%),
+        var(--bg);
+    }
+    main{max-width:1050px;margin:auto;padding:28px 18px 50px}
+    header{
+      display:flex;
+      gap:18px;
+      align-items:flex-end;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    h1{font-size:clamp(1.8rem,4vw,3.2rem);margin:0;line-height:1.12}
+    .subtitle{margin:.6rem 0 0;color:var(--muted);font-size:1.05rem}
+    .badge{
+      background:var(--accent);color:white;border-radius:999px;
+      padding:8px 14px;font-weight:700;white-space:nowrap
+    }
+    .instruction{
+      background:var(--panel);border:1px solid #d8ddd5;border-radius:18px;
+      padding:16px 18px;box-shadow:var(--shadow);margin-bottom:18px;
+    }
+    .instruction strong{color:var(--accent)}
+    .workspace{
+      display:grid;grid-template-columns:1fr 1.35fr;gap:18px;align-items:start;
+    }
+    .panel{
+      background:var(--panel);border:1px solid #d8ddd5;border-radius:20px;
+      padding:18px;box-shadow:var(--shadow)
+    }
+    h2{font-size:1.18rem;margin:0 0 13px}
+    .bank{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .card{
+      border:2px solid transparent;background:white;border-radius:14px;
+      padding:13px 12px;font-weight:800;font-size:1.08rem;
+      text-align:center;cursor:grab;user-select:none;
+      box-shadow:0 3px 10px rgba(36,55,47,.08);
+      transition:.18s ease;
+      touch-action:none;
+    }
+    .card:hover{transform:translateY(-2px);border-color:var(--line)}
+    .card:active{cursor:grabbing}
+    .card.dragging{opacity:.45;transform:scale(.98)}
+    .chain{display:flex;flex-direction:column;gap:8px}
+    .slot{
+      min-height:58px;border:2px dashed var(--line);border-radius:14px;
+      display:grid;grid-template-columns:40px 1fr 42px;align-items:center;
+      gap:8px;padding:7px;background:rgba(255,255,255,.55);
+      transition:.18s ease;
+    }
+    .slot.over{background:var(--accent-soft);border-color:var(--accent)}
+    .step-no{
+      width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+      background:var(--accent-soft);font-weight:900;color:var(--accent)
+    }
+    .slot .card{width:100%;padding:10px}
+    .arrow{font-size:1.55rem;text-align:center;color:var(--line);font-weight:900}
+    .slot.correct{border-style:solid;border-color:var(--correct);background:#edf8f0}
+    .slot.wrong{border-style:solid;border-color:var(--wrong);background:#fff0ee}
+    .slot.correct .arrow{color:var(--correct)}
+    .slot.wrong .arrow{color:var(--wrong)}
+    .controls{
+      display:flex;flex-wrap:wrap;gap:10px;margin-top:16px
+    }
+    button{
+      border:0;border-radius:12px;padding:11px 16px;font-size:1rem;
+      font-weight:800;cursor:pointer;font-family:inherit
+    }
+    .primary{background:var(--accent);color:#fff}
+    .secondary{background:var(--accent-soft);color:var(--ink)}
+    .ghost{background:#ecebe5;color:var(--ink)}
+    button:hover{filter:brightness(.97)}
+    #feedback{
+      min-height:52px;margin-top:14px;border-radius:13px;padding:12px 14px;
+      display:none;font-weight:700;line-height:1.5
+    }
+    #feedback.good{display:block;background:#e7f5eb;color:#1f663d}
+    #feedback.bad{display:block;background:#fff0ee;color:#94362d}
+    #feedback.info{display:block;background:#edf2ef;color:#365346}
+    .teacher{
+      margin-top:18px;border-top:1px solid #d8ddd5;padding-top:14px;
+      color:var(--muted);font-size:.94rem
+    }
+    .teacher details{cursor:pointer}
+    .teacher summary{font-weight:800;color:var(--ink)}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:.9rem}
+    .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:5px}
+    @media(max-width:760px){
+      .workspace{grid-template-columns:1fr}
+      .bank{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:460px){
+      .bank{grid-template-columns:1fr}
+      h1{font-size:2rem}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>馬太鞍溪災害因果鏈</h1>
+      <p class="subtitle">把九項事件依因果與時間順序排列，建構完整的地理解釋。</p>
+    </div>
+    <div class="badge">閱讀空間證據</div>
+  </header>
+
+  <section class="instruction">
+    <strong>任務：</strong>將左側事件卡拖曳至右側 1–9 的位置。完成後按「檢查答案」。
+    請注意：排序不只是時間先後，也要思考每一個箭頭是否能用空間證據支持。
+  </section>
+
+  <section class="workspace">
+    <div class="panel">
+      <h2>事件卡</h2>
+      <div id="bank" class="bank" aria-label="尚未排序的事件卡"></div>
+      <div class="teacher">
+        <details>
+          <summary>教師使用提示</summary>
+          <p>完成排序後，可追問：「哪幾項主要說明原因？哪幾項主要呈現結果？土地利用改變應放在聚落受災之前、之後，還是兩者皆可能？」</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>災害形成與影響序列</h2>
+      <div id="chain" class="chain" aria-label="事件排序區"></div>
+      <div class="controls">
+        <button class="primary" id="checkBtn">檢查答案</button>
+        <button class="secondary" id="hintBtn">給我一個提示</button>
+        <button class="ghost" id="resetBtn">重新開始</button>
+      </div>
+      <div id="feedback" aria-live="polite"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--correct)"></i>位置正確</span>
+        <span><i class="dot" style="background:var(--wrong)"></i>仍需調整</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const correctOrder = [
+  "崩塌",
+  "堰塞湖",
+  "豪雨",
+  "溢流",
+  "土砂下移",
+  "河道改變",
+  "道路中斷",
+  "聚落受災"
+];
+
+const explanations = {
+  "崩塌":"大量岩土滑落並阻塞河道。",
+  "堰塞湖":"崩塌土石堵塞河道形成暫時性湖泊。",
+  "豪雨":"豪雨使堰塞湖水位快速上升。",
+  "溢流":"湖水溢流或潰決，夾帶大量水與土砂。",
+  "土砂下移":"大量土砂沿河道向下游搬運。",
+  "河道改變":"沖刷與堆積造成河道改道或展寬。",
+  "道路中斷":"道路、橋梁遭沖毀或掩埋。",
+  "聚落受災":"洪水與土砂進入聚落，造成居民受災。"
+};
+
+const bank = document.getElementById("bank");
+const chain = document.getElementById("chain");
+const feedback = document.getElementById("feedback");
+let dragged = null;
+
+function shuffle(arr){
+  const copy=[...arr];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+
+function makeCard(text){
+  const card=document.createElement("div");
+  card.className="card";
+  card.draggable=true;
+  card.textContent=text;
+  card.dataset.event=text;
+  card.addEventListener("dragstart",()=>{
+    dragged=card;
+    card.classList.add("dragging");
+  });
+  card.addEventListener("dragend",()=>{
+    card.classList.remove("dragging");
+    dragged=null;
+  });
+  card.addEventListener("click",()=>{
+    const firstEmpty=[...document.querySelectorAll(".slot")].find(s=>!s.querySelector(".card"));
+    if(firstEmpty) firstEmpty.insertBefore(card, firstEmpty.querySelector(".arrow"));
+  });
+  return card;
+}
+
+function setup(){
+  bank.innerHTML="";
+  chain.innerHTML="";
+  feedback.className="";
+  feedback.style.display="none";
+  shuffle(correctOrder).forEach(item=>bank.appendChild(makeCard(item)));
+
+  correctOrder.forEach((_,i)=>{
+    const slot=document.createElement("div");
+    slot.className="slot";
+    slot.dataset.index=i;
+    slot.innerHTML=`<div class="step-no">${i+1}</div><div class="placeholder">拖曳事件至此</div><div class="arrow">${i<correctOrder.length-1?"↓":""}</div>`;
+    addDropEvents(slot);
+    chain.appendChild(slot);
+  });
+}
+
+function addDropEvents(slot){
+  slot.addEventListener("dragover",e=>{e.preventDefault();slot.classList.add("over")});
+  slot.addEventListener("dragleave",()=>slot.classList.remove("over"));
+  slot.addEventListener("drop",e=>{
+    e.preventDefault();
+    slot.classList.remove("over");
+    if(!dragged)return;
+    const existing=slot.querySelector(".card");
+    if(existing) bank.appendChild(existing);
+    const placeholder=slot.querySelector(".placeholder");
+    if(placeholder) placeholder.remove();
+    slot.insertBefore(dragged,slot.querySelector(".arrow"));
+    clearMarks();
+  });
+}
+
+function clearMarks(){
+  document.querySelectorAll(".slot").forEach(s=>s.classList.remove("correct","wrong"));
+}
+
+function currentOrder(){
+  return [...document.querySelectorAll(".slot")].map(s=>s.querySelector(".card")?.dataset.event || null);
+}
+
+document.getElementById("checkBtn").addEventListener("click",()=>{
+  const order=currentOrder();
+  if(order.some(x=>x===null)){
+    feedback.textContent="還有事件卡尚未放入排序區。請先完成九個位置。";
+    feedback.className="info";
+    feedback.style.display="block";
+    return;
+  }
+  let correctCount=0;
+  document.querySelectorAll(".slot").forEach((slot,i)=>{
+    const value=slot.querySelector(".card").dataset.event;
+    const ok=value===correctOrder[i];
+    slot.classList.toggle("correct",ok);
+    slot.classList.toggle("wrong",!ok);
+    if(ok)correctCount++;
+  });
+  if(correctCount===correctOrder.length){
+    feedback.innerHTML="<strong>完成！</strong> 你已建構出一條完整的災害因果鏈。下一步請說明：每一個箭頭分別可由哪一項空間證據支持？";
+    feedback.className="good";
+  }else{
+    feedback.innerHTML=`目前有 <strong>${correctCount}</strong> 個位置正確。請檢查紅色位置：它和前後事件之間是否具有合理的因果關係？`;
+    feedback.className="bad";
+  }
+  feedback.style.display="block";
+});
+
+document.getElementById("hintBtn").addEventListener("click",()=>{
+  const order=currentOrder();
+  const firstWrong=order.findIndex((v,i)=>v!==correctOrder[i]);
+  if(firstWrong===-1){
+    feedback.textContent="目前順序已正確，按下「檢查答案」完成任務。";
+  }else{
+    const event=correctOrder[firstWrong];
+    feedback.innerHTML=`提示：第 <strong>${firstWrong+1}</strong> 個位置應思考「${event}」。${explanations[event]}`;
+  }
+  feedback.className="info";
+  feedback.style.display="block";
+});
+
+document.getElementById("resetBtn").addEventListener("click",setup);
+
+// 允許卡片拖回事件卡區
+bank.addEventListener("dragover",e=>e.preventDefault());
+bank.addEventListener("drop",e=>{
+  e.preventDefault();
+  if(dragged){
+    bank.appendChild(dragged);
+    document.querySelectorAll(".slot").forEach(slot=>{
+      if(!slot.querySelector(".card") && !slot.querySelector(".placeholder")){
+        const p=document.createElement("div");
+        p.className="placeholder";
+        p.textContent="拖曳事件至此";
+        slot.insertBefore(p,slot.querySelector(".arrow"));
+      }
+    });
+    clearMarks();
+  }
+});
+
+setup();
+</script>
+</body>
+</html>
