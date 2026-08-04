@@ -125,13 +125,13 @@
   <header>
     <div>
       <h1>馬太鞍溪災害因果鏈</h1>
-      <p class="subtitle">把九項事件依因果與時間順序排列，建構完整的地理解釋。</p>
+      <p class="subtitle">把八項事件依因果與時間順序排列，建構完整的地理解釋。</p>
     </div>
     <div class="badge">閱讀空間證據</div>
   </header>
 
   <section class="instruction">
-    <strong>任務：</strong>將左側事件卡拖曳至右側 1–9 的位置。完成後按「檢查答案」。
+    <strong>任務：</strong>將左側事件卡拖曳至右側 1–8 的位置。完成後按「檢查答案」。
     請注意：排序不只是時間先後，也要思考每一個箭頭是否能用空間證據支持。
   </section>
 
@@ -266,7 +266,7 @@ function currentOrder(){
 document.getElementById("checkBtn").addEventListener("click",()=>{
   const order=currentOrder();
   if(order.some(x=>x===null)){
-    feedback.textContent="還有事件卡尚未放入排序區。請先完成九個位置。";
+    feedback.textContent="還有事件卡尚未放入排序區。請先完成八個位置。";
     feedback.className="info";
     feedback.style.display="block";
     return;
